@@ -1,0 +1,157 @@
+/* Shared by the app and the public pages. */
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Red Hat Mono";
+  src: url("/fonts/red-hat-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  --ground: #0b57a4;
+  --on-ground: #f3f6f7;
+  --paper: #f3f6f7;
+  --ink: #14181c;
+  --ink-faded: #626a73;
+  --accent: #ffd900;
+  --slot: #073a70;
+  --edge: 0.5rem;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--on-ground);
+  font: 400 0.9375rem/1.5 var(--mono);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, p { margin: 0; }
+h1 { font: 600 2.5rem/1 var(--display); text-wrap: balance; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.home, .public {
+  width: min(100% - 2rem, 38rem);
+  margin-inline: auto;
+}
+.home { padding-block: clamp(2.5rem, 14vh, 8rem) 4rem; }
+.public { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: 2rem; }
+
+.button {
+  display: inline-block;
+  padding: 0.625rem 1.125rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--ink);
+  font: 600 1.25rem/1.2 var(--display);
+  text-align: center;
+  text-decoration: none;
+}
+.button:hover:not(:disabled) { background: #ffe54d; }
+.button:active:not(:disabled) { transform: translateY(1px); }
+
+/* The slot tickets come out of */
+.slot {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 1.5rem;
+  padding: 0.375rem;
+  border-radius: 6px;
+  background: var(--slot);
+}
+.slot input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--on-ground);
+  font: 500 1rem/1.5 var(--mono);
+}
+.slot input::placeholder { color: #a9c6e4; opacity: 1; }
+.slot input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.slot .button { min-width: 6.5rem; }
+.message { min-height: 1.5em; margin: 0.625rem 0.75rem 1.5rem; }
+
+/* Printing: the row grows in steps while the ticket stays pinned to its lower edge */
+.printer { display: grid; grid-template-rows: 1fr; animation: print 0.7s steps(16); }
+.printer > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+@keyframes print { from { grid-template-rows: 0fr; } }
+
+.older { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.printer + .older { margin-top: 1.25rem; }
+
+.ticket {
+  --ink-now: color-mix(in oklab, var(--ink) var(--ink-left, 100%), var(--ink-faded));
+  padding-bottom: var(--edge);
+  background: var(--paper);
+  color: var(--ink-now);
+  /* Torn lower edge */
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--edge) + 1px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--edge) * 2) var(--edge) repeat-x;
+}
+
+.ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.125rem 1.125rem 0 1.25rem; }
+.address { min-width: 0; overflow-wrap: anywhere; font-size: 1.1875rem; line-height: 1.3; text-decoration: none; }
+.address:hover { text-decoration: underline; }
+.address strong { font-weight: 700; }
+.ticket-top .button { flex: none; min-width: 5.25rem; }
+.destination { padding: 0.25rem 1.25rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.expiry { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.875rem 1.25rem 0; }
+.confirm { display: inline-flex; flex-wrap: wrap; gap: 0 0.875rem; }
+.text-button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; }
+.text-button:focus-visible { outline-offset: 2px; outline-width: 2px; }
+.ticket-message { padding: 0 1.25rem; }
+.ticket-message:not(:empty):not(:has(.sr-only)) { padding-top: 0.625rem; font-weight: 600; }
+
+/* Tear-off stubs */
+.stubs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1rem; border-top: 2px dashed #9aa5b0; }
+.stubs button { padding: 0.75rem 0.25rem 0.625rem; border: 0; background: none; font: 600 1.25rem/1.2 var(--display); }
+.stubs button + button { border-left: 2px dashed #9aa5b0; }
+.stubs button:hover:not(:disabled) { background: var(--accent); color: var(--ink); }
+.stubs button:disabled { color: #7a848e; }
+
+/* Public notices */
+.notice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 2rem 1.75rem calc(1.75rem + var(--edge)); }
+.notice > .button { justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+.domain { font: 600 2.25rem/1.05 var(--display); overflow-wrap: anywhere; }
+.full-url { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
+.domain, .full-url { margin-top: -0.625rem; }
+.warning { padding: 0.75rem; background: var(--accent); font-weight: 600; }
+.small { font-size: 0.8125rem; }
+
+@media (max-width: 30rem) {
+  .slot { flex-direction: column; }
+  .address { font-size: 1rem; }
+  .notice { padding-inline: 1.25rem; }
+  .notice > .button { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .printer { animation: none; }
+}

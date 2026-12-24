@@ -1,0 +1,33 @@
+{
+  "name": "temporary-links",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun run db:local && vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "bun test tests",
+    "typecheck": "bun check",
+    "db:local": "bun scripts/migrate.ts",
+    "deploy": "bun scripts/deploy.ts",
+    "db:remote": "bun scripts/migrate.ts --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/bun": "latest",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "cf": "^1.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "jose": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
