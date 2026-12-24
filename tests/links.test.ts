@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { newSlug, parseDestination, slugFromPath, timeLeft } from "../src/lib/links";
+import { hasUnusedCharacters, newSlug, parseDestination, slugFromPath, timeLeft } from "../src/lib/links";
 
 const own = ["to.example.com"];
 const parse = (text: string) => parseDestination(text, own);
@@ -32,7 +32,20 @@ test("allows exactly 2,048 characters", () => {
 });
 
 test("slugs are five unambiguous characters", () => {
-  for (let i = 0; i < 2000; i++) expect(newSlug()).toMatch(/^[2-9a-hjkmnp-z]{5}$/);
+  for (let i = 0; i < 2000; i++) expect(newSlug()).toMatch(/^[2-9cdfghjkmnpqrtvwxy]{5}$/);
+});
+
+test("links made with the older, larger alphabet still open", () => {
+  expect(slugFromPath("/abesz")).toBe("abesz");
+});
+
+test("spots codes with characters no link has ever used", () => {
+  for (const path of ["/k3f0x", "/k3fox", "/K3FOX/", "/k3f1x", "/k3fix", "/k3flx"]) {
+    expect(hasUnusedCharacters(path)).toBe(true);
+  }
+  for (const path of ["/k3f9x", "/abesz", "/k3f0", "/login/x", "/"]) {
+    expect(hasUnusedCharacters(path)).toBe(false);
+  }
 });
 
 test("reads slugs from paths", () => {

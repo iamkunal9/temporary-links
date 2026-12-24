@@ -13,7 +13,10 @@ export type Lookup =
   | { state: "missing" };
 
 const FIELDS = "slug, destination, expires_at AS expiresAt";
-const KEEP_EXPIRED_MS = 30 * DAY_MS;
+
+// Rows are never removed, so a slug is never reused and an old link can't start
+// opening something new. A deleted link keeps only its slug and this marker.
+const DELETED = 0;
 
 export async function createLink(
   db: D1Database,
@@ -44,7 +47,7 @@ export async function getLink(
     .prepare(`SELECT ${FIELDS} FROM links WHERE slug = ?`)
     .bind(slug)
     .first<Link>();
-  if (!link) return { state: "missing" };
+  if (!link || link.expiresAt === DELETED) return { state: "missing" };
   return link.expiresAt > now ? { state: "live", link } : { state: "expired" };
 }
 
@@ -73,16 +76,22 @@ export async function extendLink(
 }
 
 export async function deleteLink(db: D1Database, slug: string): Promise<void> {
-  await db.prepare("DELETE FROM links WHERE slug = ?").bind(slug).run();
+  await db
+    .prepare(
+      `UPDATE links SET destination = NULL, created_by = '', created_at = 0, expires_at = ${DELETED}
+       WHERE slug = ?`,
+    )
+    .bind(slug)
+    .run();
 }
 
+/** Erases where expired links pointed and who made them. */
 export async function cleanUp(db: D1Database, now: number): Promise<void> {
-  await db.batch([
-    db
-      .prepare(
-        "UPDATE links SET destination = NULL WHERE expires_at <= ? AND destination IS NOT NULL",
-      )
-      .bind(now),
-    db.prepare("DELETE FROM links WHERE expires_at <= ?").bind(now - KEEP_EXPIRED_MS),
-  ]);
+  await db
+    .prepare(
+      `UPDATE links SET destination = NULL, created_by = ''
+       WHERE expires_at <= ? AND destination IS NOT NULL`,
+    )
+    .bind(now)
+    .run();
 }

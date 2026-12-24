@@ -99,3 +99,10 @@ test("expired is 410 and hides the destination; unknown is 404", async () => {
   expect((await send("/zzzzz")).status).toBe(404);
   expect((await send("/nope/nope")).status).toBe(404);
 });
+
+test("a mistyped lookalike gets a useful hint", async () => {
+  const typo = await send("/k3f0x");
+  expect(typo.status).toBe(404);
+  expect(await typo.text()).toContain("never use");
+  expect(await (await send("/zzzzz")).text()).not.toContain("never use");
+});

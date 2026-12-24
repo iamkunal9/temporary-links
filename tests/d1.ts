@@ -16,8 +16,5 @@ export function testDb() {
     };
     return statement;
   };
-  const batch = async (list: { run: () => Promise<unknown> }[]) => {
-    for (const statement of list) await statement.run();
-  };
-  return { sqlite, db: { prepare, batch } as unknown as D1Database };
+  return { sqlite, db: { prepare } as unknown as D1Database };
 }

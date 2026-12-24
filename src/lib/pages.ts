@@ -81,12 +81,16 @@ export const expiredPage = () =>
 <p>Links here are temporary, and this one has expired. Ask whoever sent it for a fresh one.</p>`,
   );
 
-export const missingPage = () =>
+export const missingPage = ({ typo = false } = {}) =>
   page(
     404,
     "There's no link here",
     `<h1>There’s no link here</h1>
-<p>It may have been deleted, or the address has a typo. Check it, or ask whoever sent it.</p>`,
+<p>${
+      typo
+        ? "The address has a typo. Our links never use the digits 0 and 1 or the letters i, l and o. Check it again, or ask whoever sent it."
+        : "It may have been deleted, or the address has a typo. Check it, or ask whoever sent it."
+    }</p>`,
   );
 
 export const refusedPage = () =>

@@ -46,21 +46,29 @@ test("lists live links, soonest expiry first", async () => {
   expect((await listLinks(t.db, now)).map((l) => l.slug)).toEqual(["aaaaa", "bbbbb"]);
 });
 
-test("deleting is immediate", async () => {
+test("deleting is immediate, erases the details and retires the code", async () => {
   await make("aaaaa");
   await deleteLink(t.db, "aaaaa");
   expect((await getLink(t.db, "aaaaa", now)).state).toBe("missing");
+  expect(await extendLink(t.db, "aaaaa", 7, now)).toBeNull();
+  expect(t.sqlite.query("SELECT * FROM links").all()).toEqual([
+    { slug: "aaaaa", destination: null, created_by: "", created_at: 0, expires_at: 0 },
+  ]);
+  await cleanUp(t.db, now + 365 * DAY_MS);
+  expect((await getLink(t.db, "aaaaa", now + 365 * DAY_MS)).state).toBe("missing");
+  await expect(make("aaaaa", now + 365 * DAY_MS)).rejects.toThrow("free slug");
 });
 
-test("cleanup erases expired destinations, then drops the record after 30 days", async () => {
+test("cleanup erases expired details but never frees the code", async () => {
   await make("aaaaa");
   await make("bbbbb", now + 5 * DAY_MS);
   await cleanUp(t.db, now + DAY_MS);
-  expect(t.sqlite.query("SELECT slug, destination FROM links ORDER BY slug").all()).toEqual([
-    { slug: "aaaaa", destination: null },
-    { slug: "bbbbb", destination: "https://example.com/bbbbb" },
+  expect(t.sqlite.query("SELECT slug, destination, created_by FROM links ORDER BY slug").all()).toEqual([
+    { slug: "aaaaa", destination: null, created_by: "" },
+    { slug: "bbbbb", destination: "https://example.com/bbbbb", created_by: "me@example.com" },
   ]);
-  expect((await getLink(t.db, "aaaaa", now + DAY_MS)).state).toBe("expired");
-  await cleanUp(t.db, now + 31 * DAY_MS);
-  expect((await getLink(t.db, "aaaaa", now + 31 * DAY_MS)).state).toBe("missing");
+  const later = now + 365 * DAY_MS;
+  await cleanUp(t.db, later);
+  expect((await getLink(t.db, "aaaaa", later)).state).toBe("expired");
+  await expect(make("aaaaa", later)).rejects.toThrow("free slug");
 });

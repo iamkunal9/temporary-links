@@ -9,7 +9,8 @@ they leave.
 - **Private to create, public to open.** Only the people you choose can make links, so strangers can't use your domain for phishing.
 - **Tear off more time.** Add 1, 2 or 7 days, up to 30 days left.
 - **A leaving page, never a silent redirect.** It shows the full address and a disclaimer.
-- **Destinations are erased** once a link expires.
+- **Easy to retype.** Codes are 5 characters and avoid lookalikes such as `0/o`, `1/l`, `5/s` and `u/v`.
+- **Never reused.** Once a link expires or is deleted, its destination is erased and its code is retired for good.
 
 It runs on one Cloudflare Worker with a D1 database, and personal use should fit
 in Cloudflare's free plan. Sign-in is handled by Cloudflare Access. Built with

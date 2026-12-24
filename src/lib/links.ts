@@ -7,10 +7,14 @@ export type ExtendDays = (typeof EXTEND_DAYS)[number];
 
 const MAX_URL_LENGTH = 2048;
 
-// No 0/o, 1/i/l, so a slug survives being read aloud or retyped.
-const ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
+// Slugs get retyped from slides, calls and chat apps whose font we don't control.
+// Left out as lookalikes: 0/o, 1/i/l, s (5), z (2), b (8), u (v).
+// Left out with u, so slugs rarely spell a word: a, e.
+const ALPHABET = "23456789cdfghjkmnpqrtvwxy";
 const SLUG_LENGTH = 5;
-const SLUG_PATH = new RegExp(`^/([${ALPHABET}]{${SLUG_LENGTH}})/?$`, "i");
+// Wider than ALPHABET: early links also used a, b, e, s, u and z.
+const SLUG_PATH = /^\/([2-9a-hjkmnp-z]{5})\/?$/i;
+const UNUSED_CHARACTERS = /^\/(?=[a-z0-9]{5}\/?$).*[01ilo]/i;
 
 export function newSlug(): string {
   // Discard bytes past the last full multiple so every character is equally likely.
@@ -28,6 +32,11 @@ export function newSlug(): string {
 
 export function slugFromPath(pathname: string): string | null {
   return SLUG_PATH.exec(pathname)?.[1]?.toLowerCase() ?? null;
+}
+
+/** True for a slug-shaped path that must be a typo, because no slug has 0, 1, i, l or o. */
+export function hasUnusedCharacters(pathname: string): boolean {
+  return UNUSED_CHARACTERS.test(pathname);
 }
 
 export type ParsedDestination =

@@ -1,5 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { slugFromPath } from "./lib/links";
+import { hasUnusedCharacters, slugFromPath } from "./lib/links";
 import { expiredPage, leavingPage, missingPage, refusedPage } from "./lib/pages";
 import { getLink } from "./lib/store";
 
@@ -43,7 +43,7 @@ export async function handleRequest(request: Request, deps: GateDeps): Promise<R
   }
 
   const slug = slugFromPath(pathname);
-  if (!slug) return missingPage();
+  if (!slug) return missingPage({ typo: hasUnusedCharacters(pathname) });
   const found = await getLink(deps.db, slug, deps.now);
   if (found.state === "missing") return missingPage();
   if (found.state === "expired") return expiredPage();
