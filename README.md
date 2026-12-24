@@ -91,6 +91,22 @@ asking for sign-in.
 
 To change who has access later, edit the Access policy. You don't need to redeploy.
 
+### Deploy on every push (optional)
+
+Cloudflare can deploy your fork whenever you push to `main`. Do the steps above once first, then open your
+Worker in the dashboard, go to **Settings > Builds > Connect**, pick the repository, and set:
+
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Build command | `bun run typecheck && bun run test` |
+| Deploy command | `bun run deploy` |
+| Build variables | The same names and values as your `.env` |
+| Preview builds for other branches | Off |
+
+A failed type check or test stops the deploy. New database migrations are not
+applied automatically: run `bun run db:remote` before you push one.
+
 ### If something is wrong
 
 | You see | Likely cause |
