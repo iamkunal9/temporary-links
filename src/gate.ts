@@ -19,6 +19,14 @@ export interface GateDeps {
  * is only reachable at /app and only with a verified identity.
  */
 export async function handleRequest(request: Request, deps: GateDeps): Promise<Response> {
+  const response = await route(request, deps);
+  if (new URL(request.url).protocol === "https:") {
+    response.headers.set("Strict-Transport-Security", "max-age=31536000");
+  }
+  return response;
+}
+
+async function route(request: Request, deps: GateDeps): Promise<Response> {
   const url = new URL(request.url);
   const { pathname, host } = url;
 

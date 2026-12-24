@@ -47,6 +47,20 @@ ${body}
   );
 }
 
+/** Names only the destination's domain: a full phishing URL could land the report in spam. */
+function reportLink(email: string, shortLink: string, destinationHost: string): string {
+  const subject = `Report link ${shortLink}`;
+  const body = [
+    `I want to report this link: ${shortLink}`,
+    `It goes to: ${destinationHost}`,
+    "",
+    "What's wrong with it? (phishing, malware, spam, something else)",
+    "",
+  ].join("\r\n");
+  const address = encodeURIComponent(email).replace("%40", "@");
+  return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export function leavingPage(
   link: Link,
   { host, now, reportEmail }: { host: string; now: number; reportEmail: string },
@@ -57,7 +71,7 @@ export function leavingPage(
     ? `<p class="warning">This address uses international characters, which can be made to look like another site.</p>`
     : "";
   const report = reportEmail
-    ? ` · <a href="mailto:${esc(encodeURIComponent(reportEmail).replace("%40", "@"))}?subject=${encodeURIComponent(`Report link ${host}/${link.slug}`)}">Report this link</a>`
+    ? ` · <a href="${esc(reportLink(reportEmail, `${host}/${link.slug}`, target.host))}">Report this link</a>`
     : "";
   return page(
     200,

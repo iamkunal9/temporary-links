@@ -73,8 +73,32 @@ test("a live link shows the disclaimer and never redirects", async () => {
   expect(html).toContain("don’t vouch for its content or safety");
   expect(html).toContain('href="https://example.com/path"');
   expect(html).toContain("Expires in 24h");
-  expect(html).toContain("mailto:report@example.com?subject=");
   expect(html).not.toContain("http-equiv");
+});
+
+test("the report email is filled in, with the domain but not the full address", async () => {
+  await add("abcde", "https://example.com/private?a=1&b=2");
+  const html = await (await send("/abcde")).text();
+  const href = /href="(mailto:[^"]+)"/.exec(html)![1]!.replaceAll("&#39;", "'").replaceAll("&amp;", "&");
+  const mail = new URL(href);
+  expect(mail.pathname).toBe("report@example.com");
+  expect([...mail.searchParams.keys()]).toEqual(["subject", "body"]);
+  expect(mail.searchParams.get("subject")).toBe("Report link to.example.com/abcde");
+  expect(mail.searchParams.get("body")).toBe(
+    "I want to report this link: to.example.com/abcde\r\nIt goes to: example.com\r\n\r\nWhat's wrong with it? (phishing, malware, spam, something else)\r\n",
+  );
+  // Mail apps show "+" literally, so spaces must be %20.
+  expect(href).not.toContain("+");
+});
+
+test("every https response tells browsers to stay on https", async () => {
+  await add("abcde", "https://example.com/");
+  for (const path of ["/", "/abcde", "/zzzzz", "/app"]) {
+    for (const email of [null, "me@example.com"]) {
+      expect((await send(path, { email })).headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
+    }
+  }
+  expect((await send("http://localhost/abcde")).headers.get("Strict-Transport-Security")).toBeNull();
 });
 
 test("destinations cannot inject HTML", async () => {
