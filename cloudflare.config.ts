@@ -1,6 +1,9 @@
+import { existsSync } from "node:fs";
 import { bindings, defineConfig, triggers } from "cf/config";
 
-// Values come from .env, which `bun run` loads. See .env.example.
+// Vite and cf run on Node, which does not load .env by itself. See .env.example.
+if (existsSync(".env")) process.loadEnvFile(".env");
+
 const {
   SITE_DOMAIN,
   D1_DATABASE_ID,
